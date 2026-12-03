@@ -1,0 +1,23 @@
+# Dados brutos e banco (baixar do Kaggle; ver README)
+data/raw/
+data/*.db
+*.db
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Ambiente
+.env
+.venv/
+venv/
+
+# Editor / sistema
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Experimentos (MLflow, se usado)
+mlruns/
