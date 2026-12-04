@@ -1,0 +1,8 @@
+pandas
+sqlalchemy
+scikit-learn
+lightgbm
+matplotlib
+seaborn
+jupyter
+ipykernel
