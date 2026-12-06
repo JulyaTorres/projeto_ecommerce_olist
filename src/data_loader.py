@@ -43,6 +43,10 @@ TRADUCOES_FALTANTES = {
     "pc_gamer": "pc_gamer",
 }
 
+# Limites aproximados do território brasileiro.
+# A longitude vai até -32 para incluir Fernando de Noronha (≈ -32,4).
+LIMITES_BRASIL = {"lat": (-34.0, 5.5), "lng": (-74.0, -32.0)}
+
 
 def ler_csvs() -> dict[str, pd.DataFrame]:
     """Lê os CSVs aplicando os tipos corretos."""
@@ -59,9 +63,17 @@ def ler_csvs() -> dict[str, pd.DataFrame]:
 
 def tratar(dfs: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     """Aplica os tratamentos decididos no notebook de validação."""
-    # geolocation: 1 linha por prefixo de CEP (média das coordenadas)
+    # geolocation: descarta pontos fora do Brasil (31 coordenadas erradas no CSV)
+    # e agrega em 1 linha por prefixo de CEP (média das coordenadas)    geo = dfs["geolocation"]
+    geo = dfs["geolocation"]
+    dentro = (
+        geo["geolocation_lat"].between(*LIMITES_BRASIL["lat"])
+        & geo["geolocation_lng"].between(*LIMITES_BRASIL["lng"])
+    )
+    print(f"geolocation: {(~dentro).sum()} pontos fora do Brasil descartados")
+
     dfs["geolocation"] = (
-        dfs["geolocation"]
+        geo[dentro]
         .groupby("geolocation_zip_code_prefix", as_index=False)
         .agg(
             lat=("geolocation_lat", "mean"),
